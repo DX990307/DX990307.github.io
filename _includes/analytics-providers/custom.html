@@ -1,3 +1,6 @@
-<!-- start custom analytics snippet -->
-
-<!-- end custom analytics snippet -->
+{% assign website_id = site.analytics.umami_website_id | strip %}
+{% if website_id != empty %}
+  <script defer src="https://cloud.umami.is/script.js"
+          data-website-id="{{ website_id | escape }}"
+          data-domains="dx990307.github.io"></script>
+{% endif %}

@@ -105,7 +105,9 @@ social:
 
 # Analytics
 analytics:
-  provider               : # false (default), "google", "google-universal", "google-gtag", "custom"
+  provider: "custom"
+  umami_website_id: "e591886e-580b-463d-ba47-2aff9220c013"
+  show_legacy_map: true  # Set false after comparing location coverage.
   google:
     tracking_id          :
     anonymize_ip         : # true, false (default)
