@@ -1,5 +1,7 @@
 ---
 import '@fontsource-variable/ibm-plex-sans/wght.css';
+import '@fontsource/chakra-petch/latin-600.css';
+import '@fontsource/chakra-petch/latin-700.css';
 import '../styles/global.css';
 import '../styles/art.css';
 import { getImage } from 'astro:assets';
@@ -36,10 +38,11 @@ const shareImage = await getImage({ src: avatar, width: 600, format: 'jpg' });
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(shareImage.src, Astro.site)} />
     <script is:inline>
-      // Apply the saved theme before first paint.
+      // Apply the saved theme and motion choice before first paint.
       try {
-        const theme = localStorage.getItem('theme');
+        const { theme, motion } = localStorage;
         if (theme) document.documentElement.dataset.theme = theme;
+        if (motion) document.documentElement.dataset.motion = motion;
       } catch {}
     </script>
     {

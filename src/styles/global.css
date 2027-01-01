@@ -1,25 +1,26 @@
-/* Page colors. The figure palette they go with is in art.css. */
+/* The page is drawn like a circuit: traces with ring pads, and panels and
+   letters with the same 45 degree corners. Dark unless the reader switches. */
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --bg: light-dark(#ffffff, #10191f);
-  --ink: light-dark(#15272f, #e3ebee);
-  --muted: light-dark(#566a73, #97a9b1);
-  --line: light-dark(#d9e2e6, #27363e);
-  --link: light-dark(#17718a, #6fcbe2);
-  --mark: #f2843f;
+  --bg: light-dark(#eef6f8, #07171d);
+  --panel: light-dark(#ffffff, #0c232c);
+  --ink: light-dark(#0c2a33, #e6f3f6);
+  --muted: light-dark(#4d6c76, #8fb0ba);
+  --line: light-dark(#bdd6de, #1c414e);
+  --link: light-dark(#0e6f8b, #5fd0ea);
+  --trace: light-dark(#1b93b4, #35c3e6);
+  --signal: #ff8a3d;
 
+  --display: 'Chakra Petch', 'IBM Plex Sans Variable', sans-serif;
   --gutter: clamp(1.25rem, 5vw, 3rem);
-  --label-col: 10.5rem;
+  --label-col: 11.5rem;
   --col-gap: 2.5rem;
+  --header: 5rem;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
 }
 
 *,
@@ -28,8 +29,16 @@
   box-sizing: border-box;
 }
 
+/* Cross-fade between the homepage and the publications page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header) + 1.5rem);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -41,6 +50,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: 'IBM Plex Sans Variable', system-ui, sans-serif;
@@ -63,8 +73,9 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--display);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   text-wrap: balance;
 }
 
@@ -90,9 +101,8 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--mark);
+  outline: 2px solid var(--signal);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .wrap {
@@ -111,10 +121,39 @@ a:hover {
 @media (max-width: 52rem) {
   .split {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.25rem;
+    row-gap: 1.5rem;
   }
 }
 
 .muted {
   color: var(--muted);
+}
+
+/* A panel with two cut corners. The outline is the element itself; the
+   ::before sits one pixel inside it, so the cuts are outlined too. */
+.cut {
+  --cut: 1rem;
+  --shape: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut))
+  );
+
+  position: relative;
+  isolation: isolate;
+  background: var(--line);
+  clip-path: var(--shape);
+  transition: background-color 0.2s;
+}
+
+.cut::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--panel);
+  clip-path: var(--shape);
 }

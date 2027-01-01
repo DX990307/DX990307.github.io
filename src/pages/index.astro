@@ -1,19 +1,15 @@
 ---
-import { Image } from 'astro:assets';
-import avatar from '../assets/avatar.jpg';
 import Assistant from '../components/art/Assistant.astro';
 import Instrument from '../components/art/Instrument.astro';
 import SmartTicking from '../components/art/SmartTicking.astro';
 import ZoomOut from '../components/art/ZoomOut.astro';
-import FigureDialog from '../components/FigureDialog.astro';
-import MotionToggle from '../components/MotionToggle.astro';
-import PublicationItem from '../components/PublicationItem.astro';
+import Bus from '../components/Bus.astro';
+import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
 import TopicIcon from '../components/TopicIcon.astro';
 import { education, service, talks } from '../data/cv';
 import { news } from '../data/news';
 import { publications } from '../data/publications';
-import { site } from '../data/site';
 import { topics } from '../data/topics';
 import Base from '../layouts/Base.astro';
 
@@ -23,154 +19,111 @@ const art = {
   simulation: SmartTicking,
   'ml-for-architecture': Assistant,
 };
-const otherWork = publications.filter((paper) => !paper.topic);
 ---
 
 <Base>
-  <div class="hero split">
-    <Image class="avatar" src={avatar} alt="" width={168} height={168} densities={[1, 2]} loading="eager" />
-    <div>
-      <h1>{site.name}</h1>
-      <p class="lead">
-        I am a fourth-year Ph.D. student in Computer Science at William &amp; Mary, advised by Prof.{' '}
-        <a href="https://sarchlab.org/syifan">Yifan Sun</a> and Prof.{' '}
-        <a href="https://jren73.github.io/">Jie Ren</a>. My work focuses on GPU architecture,
-        wafer-scale systems, and tools for architecture simulation and performance analysis.
-      </p>
-      <ul class="contact">
-        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li><a href={site.github} rel="me">GitHub</a></li>
-        <li class="muted">{site.location}</li>
-      </ul>
-    </div>
-  </div>
+  <div class="board">
+    <Bus />
 
-  <Section id="highlights" title="Highlights">
-    <ul class="news">
-      {
-        news.map(({ date, html }) => (
-          <li>
-            <span class="muted">{date}</span>
-            <p set:html={html} />
-          </li>
-        ))
-      }
-    </ul>
-  </Section>
+    <Hero>
+      I am a fourth-year Ph.D. student in Computer Science at William &amp; Mary, advised by Prof.{' '}
+      <a href="https://sarchlab.org/syifan">Yifan Sun</a> and Prof.{' '}
+      <a href="https://jren73.github.io/">Jie Ren</a>. My work focuses on GPU architecture, wafer-scale
+      systems, and tools for architecture simulation and performance analysis.
+    </Hero>
 
-  <Section id="research" title="Research">
-    <MotionToggle slot="aside" />
-    <ul class="topics">
-      {
-        topics.map(({ id, title, text }) => {
-          const Art = art[id];
-          return (
-            <li class="lively">
-              <div class="panel"><Art /></div>
-              <div class="topic">
-                <TopicIcon topic={id} />
-                <div>
-                  <h3><a href={`#${id}`}>{title}</a></h3>
-                  <p class="muted">{text}</p>
-                </div>
-              </div>
+    <Section id="highlights" title="Highlights">
+      <ul class="news">
+        {
+          news.map(({ date, html }) => (
+            <li>
+              <span class="date">{date}</span>
+              <p set:html={html} />
             </li>
-          );
-        })
-      }
-    </ul>
-  </Section>
+          ))
+        }
+      </ul>
+    </Section>
 
-  <Section id="publications" title="Publications">
-    {
-      topics.map(({ id, title }) => (
-        <div class="group lively" id={id}>
-          <h3><TopicIcon topic={id} />{title}</h3>
-          <ul>{publications.filter((p) => p.topic === id).map((paper) => <PublicationItem paper={paper} />)}</ul>
-        </div>
-      ))
-    }
-    {
-      otherWork.length > 0 && (
-        <div class="group">
-          <h3>Other work</h3>
-          <ul>{otherWork.map((paper) => <PublicationItem paper={paper} />)}</ul>
-        </div>
-      )
-    }
-  </Section>
+    <Section id="research" title="Research">
+      <ul class="topics">
+        {
+          topics.map(({ id, title, text }) => {
+            const Art = art[id];
+            return (
+              <li class="cut lively">
+                <Art />
+                <div class="topic">
+                  <TopicIcon topic={id} />
+                  <div>
+                    <h3><a href={`/publications/#${id}`}>{title}</a></h3>
+                    <p class="muted">{text}</p>
+                  </div>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <p class="all"><a href="/publications/">All {publications.length} publications</a></p>
+    </Section>
 
-  <Section id="education" title="Education">
-    <ul class="rows">
-      {
-        education.map(({ school, degree, years }) => (
-          <li>
+    <Section id="education" title="Education">
+      <ul class="rows">
+        {
+          education.map(({ school, degree, years }) => (
+            <li>
+              <div>
+                <h3>{school}</h3>
+                <p class="muted">{degree}</p>
+              </div>
+              <span class="date">{years}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </Section>
+
+    <Section id="service" title="Talks & Service">
+      <div class="columns">
+        {
+          [
+            { heading: 'Talks', items: talks },
+            { heading: 'Service', items: service },
+          ].map(({ heading, items }) => (
             <div>
-              <h3>{school}</h3>
-              <p class="muted">{degree}</p>
+              <h3>{heading}</h3>
+              <ul>
+                {items.map(({ title, venue }) => (
+                  <li>
+                    {title}
+                    <span class="muted">{venue}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <span class="muted">{years}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </Section>
-
-  <Section id="service" title="Talks & Service">
-    <div class="columns">
-      {
-        [
-          { heading: 'Talks', items: talks },
-          { heading: 'Service', items: service },
-        ].map(({ heading, items }) => (
-          <div>
-            <h3>{heading}</h3>
-            <ul>
-              {items.map(({ title, venue }) => (
-                <li>
-                  {title}
-                  <span class="muted">{venue}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </div>
-  </Section>
-
-  <FigureDialog />
+          ))
+        }
+      </div>
+    </Section>
+  </div>
 </Base>
 
 <style>
-  .hero {
-    align-items: start;
-    padding-block: clamp(1.5rem, 5vw, 3.5rem) 1rem;
+  .board {
+    --hero-top: 10.5rem;
+    --bus-top: calc(var(--hero-top) + 184px);
+
+    position: relative;
+    z-index: 0;
+    /* The bus measures from the window gutter, which .wrap already applied. */
+    --gutter: 0px;
   }
 
-  .avatar {
-    width: 100%;
-    border-radius: 50%;
-  }
-
-  h1 {
-    font-size: clamp(2.75rem, 5.2vw, 4.25rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-
-  .lead {
-    max-width: 38em;
-    margin-top: 1.25rem;
-    font-size: clamp(1.0625rem, 2vw, 1.25rem);
-    text-wrap: pretty;
-  }
-
-  .contact {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-    margin-top: 1.5rem;
+  .date {
+    color: var(--link);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .news li {
@@ -180,37 +133,35 @@ const otherWork = publications.filter((paper) => !paper.topic);
   }
 
   .news li + li {
-    margin-top: 0.75rem;
+    margin-top: 0.875rem;
   }
 
   h3 {
-    font-size: 1rem;
+    font-size: 1.125rem;
   }
 
   .topics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem 2rem;
+    gap: 1.5rem;
   }
 
   .topics > li {
-    position: relative;
+    padding: 1.25rem;
   }
 
-  .panel {
-    padding: 0.75rem;
-    border-radius: 8px;
-    background: var(--fig-panel);
+  .topics > li:hover {
+    background: var(--trace);
   }
 
   .topic {
     display: flex;
-    gap: 0.875rem;
-    margin-top: 1rem;
+    gap: 1rem;
+    margin-top: 1.25rem;
   }
 
   .topic h3 {
-    font-size: 1.125rem;
+    font-size: 1.25rem;
   }
 
   .topic h3 a {
@@ -225,30 +176,17 @@ const otherWork = publications.filter((paper) => !paper.topic);
     inset: 0;
   }
 
-  .topics > li:hover h3 a {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
-
   .topic p {
     margin-top: 0.25rem;
     font-size: 0.9375rem;
     text-wrap: pretty;
   }
 
-  .group + .group {
-    margin-top: 4rem;
-  }
-
-  .group > h3 {
-    --icon-size: 2.25rem;
-
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-    font-size: 1.25rem;
+  .all {
+    margin-top: 1.5rem;
+    font-family: var(--display);
+    font-size: 1.125rem;
+    font-weight: 600;
   }
 
   .rows li {
@@ -260,7 +198,7 @@ const otherWork = publications.filter((paper) => !paper.topic);
   }
 
   .rows li + li {
-    margin-top: 1.25rem;
+    margin-top: 1.5rem;
   }
 
   .columns {
@@ -279,8 +217,8 @@ const otherWork = publications.filter((paper) => !paper.topic);
   }
 
   @media (max-width: 52rem) {
-    .avatar {
-      width: 7rem;
+    .board {
+      --hero-top: 2rem;
     }
   }
 

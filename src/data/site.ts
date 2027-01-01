@@ -8,13 +8,13 @@ export const site = {
   location: 'Williamsburg, Virginia, USA',
 };
 
-/** Homepage sections, in page order. `id` is the anchor on the page. */
-export const sections = [
-  { id: 'highlights', label: 'Highlights' },
-  { id: 'research', label: 'Research' },
-  { id: 'publications', label: 'Publications' },
-  { id: 'education', label: 'Education' },
-  { id: 'service', label: 'Service' },
+/** Navigation: homepage sections in page order, then the publications page. */
+export const nav = [
+  { href: '/#highlights', label: 'Highlights' },
+  { href: '/#research', label: 'Research' },
+  { href: '/#education', label: 'Education' },
+  { href: '/#service', label: 'Service' },
+  { href: '/publications/', label: 'Publications' },
 ];
 
 export const analytics = {

@@ -1,23 +1,55 @@
 ---
-import { sections, site } from '../data/site';
+import { nav, site } from '../data/site';
 import Logo from './Logo.astro';
+import MotionToggle from './MotionToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
+
+const { pathname } = Astro.url;
+const isAnimated = !pathname.startsWith('/notes');
 ---
 
-<header class="wrap">
-  <a class="home" href="/" aria-label={`${site.name}, home`}><Logo /></a>
-  <nav aria-label="Sections">
-    {sections.map(({ id, label }) => <a href={`/#${id}`}>{label}</a>)}
-  </nav>
-  <ThemeToggle />
+<header>
+  <div class="wrap">
+    <a class="home" href="/" aria-label={`${site.name}, home`}><Logo /></a>
+    <nav aria-label="Main">
+      {nav.map(({ href, label }) => <a href={href} aria-current={href === pathname ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <div class="tools">
+      {isAnimated && <MotionToggle />}
+      <ThemeToggle />
+    </div>
+  </div>
 </header>
+
+<script>
+  // On the homepage, mark the section being read in the navigation.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+  const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')];
+
+  function mark() {
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const current = atEnd
+      ? sections.at(-1)
+      : sections.findLast((section) => section.getBoundingClientRect().top < innerHeight * 0.35);
+    links.forEach((link) => link.classList.toggle('current', !!current && link.pathname === location.pathname && link.hash === `#${current.id}`));
+  }
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+</script>
 
 <style>
   header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+  }
+
+  .wrap {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
-    padding-block: 1rem;
+    gap: 1.75rem;
+    min-height: var(--header);
   }
 
   .home {
@@ -26,25 +58,54 @@ import ThemeToggle from './ThemeToggle.astro';
 
   nav {
     display: flex;
-    gap: 1.5rem;
+    gap: 1.75rem;
   }
 
   nav a {
+    position: relative;
     padding-block: 0.5rem;
     color: var(--muted);
-    font-size: 0.9375rem;
+    font-family: var(--display);
+    font-weight: 600;
     text-decoration: none;
   }
 
-  nav a:hover {
+  nav a:hover,
+  nav a.current,
+  nav a[aria-current='page'] {
     color: var(--ink);
-    text-decoration: underline;
   }
 
-  @media (max-width: 40rem) {
+  /* A short trace with its pad under the current section. */
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.125rem;
+    height: 2px;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s;
+  }
+
+  nav a.current::after,
+  nav a[aria-current='page']::after {
+    transform: none;
+  }
+
+  .tools {
+    display: flex;
+  }
+
+  @media (max-width: 46rem) {
     header {
+      position: static;
+    }
+
+    .wrap {
       flex-wrap: wrap;
-      row-gap: 0.25rem;
+      gap: 0 1rem;
+      padding-block: 0.75rem;
     }
 
     nav {

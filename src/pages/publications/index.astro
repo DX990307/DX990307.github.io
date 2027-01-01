@@ -1,0 +1,84 @@
+---
+import Bus from '../../components/Bus.astro';
+import FigureDialog from '../../components/FigureDialog.astro';
+import PublicationItem from '../../components/PublicationItem.astro';
+import Section from '../../components/Section.astro';
+import TopicIcon from '../../components/TopicIcon.astro';
+import { publications } from '../../data/publications';
+import { topics } from '../../data/topics';
+import Base from '../../layouts/Base.astro';
+
+const otherWork = publications.filter((paper) => !paper.topic);
+---
+
+<Base
+  title="Publications"
+  description="Papers by Daoxuan Xu on GPU architecture, GPU performance tooling, architecture simulation, and ML for architecture."
+>
+  <div class="board">
+    <Bus />
+
+    <div class="split">
+      <div class="top">
+        <h1>Publications</h1>
+        <ul>
+          {topics.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}
+        </ul>
+      </div>
+    </div>
+
+    {
+      topics.map(({ id, title }) => (
+        <div class="lively">
+          <Section id={id} title={title}>
+            <TopicIcon topic={id} slot="icon" />
+            <ul>{publications.filter((p) => p.topic === id).map((paper) => <PublicationItem paper={paper} />)}</ul>
+          </Section>
+        </div>
+      ))
+    }
+    {
+      otherWork.length > 0 && (
+        <Section id="other" title="Other work">
+          <ul>{otherWork.map((paper) => <PublicationItem paper={paper} />)}</ul>
+        </Section>
+      )
+    }
+  </div>
+
+  <FigureDialog />
+</Base>
+
+<style>
+  .board {
+    position: relative;
+    z-index: 0;
+    /* The bus measures from the window gutter, which .wrap already applied. */
+    --gutter: 0px;
+  }
+
+  .top {
+    grid-column: 2;
+    padding-top: clamp(2rem, 6vw, 4rem);
+  }
+
+  h1 {
+    font-size: clamp(2.75rem, 6.5vw, 4.75rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .top ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 52rem) {
+    .top {
+      grid-column: 1;
+    }
+  }
+</style>

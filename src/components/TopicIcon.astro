@@ -9,7 +9,7 @@ const { topic } = Astro.props;
 ---
 
 <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
-  <rect class="plate" width="48" height="48" rx="11"></rect>
+  <path class="plate" d="M0 0H37L48 11V48H11L0 37z"></path>
   {
     topic === 'gpu-architecture' && (
       <Fragment>
@@ -48,7 +48,7 @@ const { topic } = Astro.props;
 
 <style>
   .icon {
-    --plate: light-dark(#134552, #1f5a6b);
+    --plate: light-dark(#134552, #17505f);
 
     display: block;
     flex: none;

@@ -1,29 +1,55 @@
-<button type="button" id="motion-toggle">Pause animations</button>
+<button type="button" id="motion-toggle" aria-label="Pause animations" aria-pressed="false">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path class="pause" d="M8 5V19M16 5V19"></path>
+    <path class="play" d="M8 5L18 12L8 19z"></path>
+  </svg>
+</button>
 
 <script>
   const button = document.querySelector<HTMLButtonElement>('#motion-toggle')!;
+  const root = document.documentElement;
+  const sync = () => button.setAttribute('aria-pressed', String(root.dataset.motion === 'off'));
+
   button.addEventListener('click', () => {
-    const root = document.documentElement;
-    const off = root.dataset.motion !== 'off';
-    root.dataset.motion = off ? 'off' : 'on';
-    button.textContent = off ? 'Play animations' : 'Pause animations';
+    const motion = root.dataset.motion === 'off' ? 'on' : 'off';
+    root.dataset.motion = motion;
+    try {
+      localStorage.setItem('motion', motion);
+    } catch {}
+    sync();
   });
+  sync();
 </script>
 
 <style>
   button {
-    margin-top: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
     padding: 0;
     border: 0;
     background: none;
-    color: var(--link);
-    font: inherit;
-    font-size: 0.8125rem;
+    color: var(--muted);
     cursor: pointer;
   }
 
   button:hover {
-    text-decoration: underline;
+    color: var(--ink);
+  }
+
+  .pause {
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+
+  .play {
+    fill: currentColor;
+  }
+
+  button[aria-pressed='false'] .play,
+  button[aria-pressed='true'] .pause {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

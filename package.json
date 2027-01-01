@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^6.0.2",
+    "@fontsource/chakra-petch": "^6.0.2",
     "astro": "^7.5.8"
   },
   "devDependencies": {

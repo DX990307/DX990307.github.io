@@ -1,0 +1,108 @@
+---
+/** Two traces down the page to the last section, from `--bus-top`; the first fills as you scroll. */
+---
+
+<div class="bus" aria-hidden="true">
+  <i class="lane"><b class="progress"></b></i>
+  <i class="lane second"><b class="packet"></b></i>
+</div>
+
+<style>
+  .bus {
+    position: absolute;
+    top: var(--bus-top, 0px);
+    bottom: 0;
+    left: var(--gutter);
+    z-index: -1;
+  }
+
+  .lane {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 10.75px;
+    width: 2.5px;
+    background: var(--line);
+  }
+
+  .second {
+    left: 26.75px;
+    overflow: hidden;
+  }
+
+  /* Each lane ends in a ring pad. */
+  .lane::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: -3.75px;
+    width: 10px;
+    height: 10px;
+    border: 2.5px solid var(--line);
+    border-radius: 50%;
+  }
+
+  .second::after {
+    bottom: 0;
+  }
+
+  b {
+    position: absolute;
+    left: 0;
+    width: 100%;
+  }
+
+  .progress {
+    inset-block: 0;
+    background: var(--trace);
+    transform-origin: top;
+  }
+
+  .packet {
+    height: 90px;
+    background: var(--signal);
+    animation: fall 9s linear infinite;
+  }
+
+  @keyframes fall {
+    from {
+      top: -90px;
+    }
+    to {
+      top: 100%;
+    }
+  }
+
+  /* Without scroll timelines or with reduced motion the lane is simply lit. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        /* Longhands: the minifier folds a timeline into the shorthand, which browsers reject. */
+        animation-name: fill-lane;
+        animation-timing-function: linear;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes fill-lane {
+    from {
+      transform: scaleY(0.04);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .packet {
+      display: none;
+    }
+  }
+
+  @media (max-width: 52rem) {
+    .bus {
+      display: none;
+    }
+  }
+</style>

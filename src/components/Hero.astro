@@ -1,0 +1,241 @@
+---
+/**
+ * The portrait as a chip. Traces leave its pins, and the first two pins at the
+ * bottom feed the bus that runs down the page (see Bus.astro).
+ */
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+import { site } from '../data/site';
+
+interface Trace {
+  d: string;
+  pad?: [x: number, y: number];
+  signal: boolean;
+}
+
+const FAR = 2400; // past any window edge
+const BEND = 12;
+const PITCH = 16;
+
+/* Wide screens: the chip is 184 px. Lanes leave the top and run right above
+   the name, others leave the left side. */
+const topLanes: Trace[] = [FAR, FAR, 1010, FAR, 820, FAR, 560, 372].map((end, i) => {
+  const x = 12 + (i + 3) * PITCH;
+  const y = -(28 + (7 - i) * 11);
+  let d = `M${x} -8V${y + BEND}L${x + BEND} ${y}`;
+  let level = y;
+  if (i < 4) {
+    // The upper lanes step up together, keeping their spacing.
+    const step = 606 + i * 4.6;
+    level = y - 26;
+    d += `H${step}L${step + 26} ${level}`;
+  }
+  return { d: `${d}H${end}`, pad: end === FAR ? undefined : [end + 5, level], signal: i === 1 || i === 4 || i === 7 };
+});
+const leftLanes: Trace[] = [-62, -FAR, -110, -FAR, -86, -FAR, -74].map((end, i) => {
+  const y = 44 + i * PITCH;
+  const shift = (i - 3) * 9;
+  const x = -18 - Math.abs(i - 3) * 3.7;
+  return {
+    d: `M-8 ${y}H${x}L${x - Math.abs(shift)} ${y + shift}H${end}`,
+    pad: end === -FAR ? undefined : [end - 5, y + shift],
+    signal: i === 3,
+  };
+});
+
+/* Narrow screens: the chip is 128 px and the lanes leave its right side. */
+const rightLanes: Trace[] = [88, FAR, 150, FAR, 116, FAR].map((end, i) => {
+  const y = 24 + i * PITCH;
+  const shift = (i - 2.5) * 7;
+  const x = 128 + 18 + Math.abs(i - 2.5) * 3;
+  const stop = end === FAR ? FAR : 128 + end;
+  return {
+    d: `M136 ${y}H${x}L${x + Math.abs(shift)} ${y + shift}H${stop}`,
+    pad: end === FAR ? undefined : [stop + 5, y + shift],
+    signal: i === 1 || i === 4,
+  };
+});
+
+const pins = Array.from({ length: 11 }, (_, i) => 12 + i * PITCH);
+const views = [
+  { name: 'wide', size: 184, traces: [...topLanes, ...leftLanes] },
+  { name: 'narrow', size: 128, traces: rightLanes },
+];
+---
+
+<div class="hero split">
+  <div class="chip">
+    {
+      views.map(({ name, size, traces }) => (
+        <svg class={`traces ${name}`} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+          {pins
+            .filter((p) => p < size)
+            .map((p) => <path class="pin" d={`M${p} -8V0M${p} ${size}V${size + 8}M-8 ${p}H0M${size} ${p}H${size + 8}`} />)}
+          {traces.map(({ d, pad, signal }, i) => (
+            <g class:list={{ signal }} style={`--i:${i}`}>
+              <path class="lane" d={d} pathLength="1" />
+              {pad && <circle class="lane" cx={pad[0]} cy={pad[1]} r="4" />}
+              <path class="pulse halo" d={d} />
+              <path class="pulse" d={d} />
+            </g>
+          ))}
+        </svg>
+      ))
+    }
+    <div class="die"><Image src={avatar} alt="" width={184} height={184} densities={[1, 2]} loading="eager" /></div>
+  </div>
+
+  <div class="intro">
+    <h1>{site.name}</h1>
+    <p class="lead"><slot /></p>
+    <ul>
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li><a href={site.github} rel="me">GitHub</a></li>
+      <li class="muted">{site.location}</li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .hero {
+    --chip: 184px;
+
+    align-items: start;
+    padding-top: var(--hero-top);
+  }
+
+  .chip {
+    position: relative;
+    width: var(--chip);
+    height: var(--chip);
+  }
+
+  .traces {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: visible;
+    fill: none;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .pin {
+    stroke: var(--muted);
+    stroke-width: 6;
+  }
+
+  .lane {
+    stroke: var(--line);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  path.lane {
+    stroke-dasharray: 1;
+    animation: lay 1.4s ease-out backwards;
+    animation-delay: calc(var(--i) * 0.04s);
+  }
+
+  .pulse {
+    stroke: var(--trace);
+    stroke-width: 2.5;
+    stroke-dasharray: 70 2600;
+    stroke-dashoffset: 70;
+    animation: travel 7s linear infinite;
+    animation-delay: calc(1.2s + var(--i) * 0.83s);
+  }
+
+  .signal .pulse {
+    stroke: var(--signal);
+  }
+
+  .halo {
+    stroke-width: 9;
+    opacity: 0.22;
+  }
+
+  @keyframes lay {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes travel {
+    to {
+      stroke-dashoffset: -2600;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lane,
+    .pulse {
+      animation: none !important;
+    }
+  }
+
+  /* The package: a cut-corner frame around the portrait. */
+  .die {
+    --cut: calc(var(--chip) * 0.11);
+
+    height: 100%;
+    padding: 7px;
+    background: light-dark(#134552, #17505f);
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+  }
+
+  .die :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    clip-path: inherit;
+  }
+
+  h1 {
+    margin-top: -0.08em;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    max-width: 38em;
+    margin-top: 1.5rem;
+    font-size: clamp(1.0625rem, 2vw, 1.25rem);
+    text-wrap: pretty;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 52rem) {
+    .hero {
+      --chip: 128px;
+
+      row-gap: 2.25rem;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: block;
+    }
+  }
+</style>
