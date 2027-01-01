@@ -1,0 +1,34 @@
+<button type="button" id="motion-toggle">Pause animations</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#motion-toggle')!;
+  button.addEventListener('click', () => {
+    const root = document.documentElement;
+    const off = root.dataset.motion !== 'off';
+    root.dataset.motion = off ? 'off' : 'on';
+    button.textContent = off ? 'Play animations' : 'Pause animations';
+  });
+</script>
+
+<style>
+  button {
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  button:hover {
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      display: none;
+    }
+  }
+</style>

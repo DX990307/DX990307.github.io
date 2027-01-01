@@ -1,0 +1,62 @@
+---
+/**
+ * Exploring the Wafer-Scale GPUs (GPGPU 2025), after Fig. 2: a 7 x 7 wafer is
+ * split into zones that run the four kernels of a 2D convolution as a pipeline.
+ */
+const configurations = [
+  ['IIII111', 'IIII111', 'IIII111', '222C111', '222GGGG', '222GGGG', '222GGGG'],
+  ['IIII11G', 'IIII11G', 'IIII22G', 'IIIC22G', 'GGGGGGG', 'GGGGGGG', 'GGGGGGG'],
+  ['.......', '.III11.', '.IIIGG.', '.IICGG.', '.222GG.', '.222GG.', '.......'],
+  ['111I222', '111I222', '111I222', '111C222', '111G222', '111G222', '111G222'],
+];
+const fills: Record<string, string> = { I: 'f-inner', 1: 'f-mid', G: 'f-outer', 2: 'f-tile', C: 'f-cpu', '.': 'f-idle' };
+const kernels = [
+  { name: 'Im2Col', fill: 'f-inner' },
+  { name: 'MT1', fill: 'f-mid' },
+  { name: 'GEMM', fill: 'f-outer' },
+  { name: 'MT2', fill: 'f-tile' },
+];
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="Four ways to split a wafer into zones that run the kernels Im2Col, MT1, GEMM and MT2 as a pipeline.">
+  <rect class="f-board" x="14" y="14" width="222" height="222" rx="6"></rect>
+  {
+    configurations.map((rows, n) => (
+      <g class="configuration" style={`--n:${n}`}>
+        {rows.flatMap((row, r) => [...row].map((key, c) => <rect class={fills[key]} x={20 + c * 30.3} y={20 + r * 30.3} width="28" height="28" rx="4" />))}
+        <text class="title" x="262" y="40">{`CF${n + 1}`}</text>
+      </g>
+    ))
+  }
+  <path class="pipe" d="M276 78V222"></path>
+  {
+    kernels.map(({ name, fill }, i) => (
+      <g>
+        <rect class={fill} x="262" y={64 + i * 48} width="28" height="28" rx="4" />
+        <text x="304" y={84 + i * 48}>{name}</text>
+      </g>
+    ))
+  }
+  {[0, 1, 2, 3].map((i) => <circle class="batch" style={`--n:${i}`} cx="276" cy="78" r="6" />)}
+</svg>
+
+<style>
+  .art text.title { font-size: 20px; }
+  .pipe { stroke: var(--fig-gray); stroke-width: 3; }
+  .configuration { opacity: 0; animation: show 12s linear infinite; animation-delay: calc(var(--n) * 3s - 12s); }
+  .configuration:first-of-type { opacity: 1; }
+  .batch { fill: var(--fig-accent); opacity: 0; animation: batch 4s ease-in-out infinite; animation-delay: calc(var(--n) * 1s); }
+
+  @keyframes show {
+    0% { opacity: 0; }
+    2%, 25% { opacity: 1; }
+    27%, 100% { opacity: 0; }
+  }
+  @keyframes batch {
+    0%, 10% { transform: none; opacity: 1; }
+    25%, 38% { transform: translateY(48px); }
+    52%, 65% { transform: translateY(96px); }
+    80%, 95% { transform: translateY(144px); opacity: 1; }
+    100% { transform: translateY(144px); opacity: 0; }
+  }
+</style>

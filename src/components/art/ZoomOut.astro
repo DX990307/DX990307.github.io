@@ -1,0 +1,72 @@
+---
+/** Wafer to GPM to compute units, after "Exploring the Wafer-Scale GPUs" (GPGPU 2025). */
+const tiles = Array.from({ length: 49 }, (_, i) => ({ c: i % 7, r: Math.floor(i / 7) }));
+const columns = [50, 130, 210, 290];
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="Zoom from a wafer of GPU modules, into one module with its memory stacks, into its compute units and caches.">
+  <g class="wafer">
+    <rect class="f-board" x="84" y="9" width="232" height="232" rx="6"></rect>
+    {
+      tiles.map(({ c, r }) =>
+        c === 3 && r === 3 ? (
+          <rect class="f-cpu" x={90 + c * 32} y={15 + r * 32} width="28" height="28" rx="4" />
+        ) : (
+          <g transform={`translate(${90 + c * 32} ${15 + r * 32})`}>
+            <rect class="f-outer" width="13" height="28" rx="2.5" />
+            <rect class="f-outer" x="15" width="13" height="28" rx="2.5" />
+            <rect class="f-accent" y="9" width="28" height="10" />
+          </g>
+        ),
+      )
+    }
+  </g>
+  <g class="module">
+    <rect class="f-outer" x="88" y="13" width="104" height="224" rx="8"></rect>
+    <rect class="f-outer" x="208" y="13" width="104" height="224" rx="8"></rect>
+    <rect class="f-accent" x="88" y="85" width="224" height="80"></rect>
+    <text class="on-color" x="200" y="134" text-anchor="middle" style="font-size:26px">GPM</text>
+    {[[140, 55], [260, 55], [140, 207], [260, 207]].map(([x, y]) => <text class="on-color" x={x} y={y} text-anchor="middle">HBM</text>)}
+  </g>
+  <g class="core">
+    {
+      columns.map((x) => (
+        <g>
+          <rect class="f-board" x={x + 26} y="60" width="8" height="130" />
+          <rect class="f-accent" x={x} y="20" width="60" height="58" rx="5" />
+          <text class="on-color" x={x + 30} y="54" text-anchor="middle">CU</text>
+          <rect class="f-outer" x={x} y="96" width="60" height="58" rx="5" />
+          <text class="on-color" x={x + 30} y="130" text-anchor="middle">L1$</text>
+        </g>
+      ))
+    }
+    <rect class="f-outer" x="50" y="172" width="300" height="58" rx="5"></rect>
+    <text class="on-color" x="200" y="206" text-anchor="middle">L2$</text>
+  </g>
+</svg>
+
+<style>
+  g.wafer { transform-origin: 264px 93px; animation: wafer 13s ease-in-out infinite; }
+  g.module { transform-origin: 200px 125px; opacity: 0; animation: module 13s ease-in-out infinite; }
+  g.core { transform-origin: 200px 125px; opacity: 0; animation: core 13s ease-in-out infinite; }
+
+  @keyframes wafer {
+    0%, 16% { transform: none; opacity: 1; }
+    30% { transform: translate(-64px, 32px) scale(8); opacity: 1; }
+    33%, 83% { transform: translate(-64px, 32px) scale(8); opacity: 0; }
+    86% { transform: translate(-64px, 32px) scale(8); opacity: 1; }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes module {
+    0%, 28% { transform: none; opacity: 0; }
+    31%, 42% { transform: none; opacity: 1; }
+    52%, 68% { transform: scale(2.6); opacity: 0; }
+    78%, 85% { transform: none; opacity: 1; }
+    88%, 100% { transform: none; opacity: 0; }
+  }
+  @keyframes core {
+    0%, 42% { transform: scale(0.35); opacity: 0; }
+    52%, 68% { transform: none; opacity: 1; }
+    77%, 100% { transform: scale(0.35); opacity: 0; }
+  }
+</style>

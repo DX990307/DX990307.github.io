@@ -1,0 +1,115 @@
+---
+/**
+ * HDPAT (HPCA 2026), after Fig. 9: a request that misses in the outer and
+ * inner layer reaches the IOMMU in the CPU, misses in the redirection table, and is resolved by a
+ * page walk. The result is pushed to auxiliary GPMs and recorded in the table.
+ */
+const layers = ['f-cpu', 'f-inner', 'f-outer'];
+const tiles = Array.from({ length: 49 }, (_, i) => ({ c: i % 7, r: Math.floor(i / 7) }));
+const at = (n: number) => n * 20;
+const rows = [0, 1, 2, 3, 4, 5];
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="A translation request leaves a GPU module, checks the redirection table in the IOMMU, goes through a page walk, and the result is pushed to modules near the CPU.">
+  <path class="inside" d="M89 118L172 18M89 135L172 232"></path>
+  <rect class="iommu" x="170" y="14" width="220" height="222" rx="8"></rect>
+  <text class="title" x="378" y="38" text-anchor="end">IOMMU</text>
+
+  <g transform="translate(12 58)">
+    {tiles.map(({ c, r }) => <rect class={layers[Math.abs(c - 3) + Math.abs(r - 3)] ?? 'f-tile'} x={at(c)} y={at(r)} width="17" height="17" rx="3.5" />)}
+    <rect class="f-accent" x={at(6)} y={at(0)} width="17" height="17" rx="3.5"></rect>
+    <rect class="tried outer" x={at(3)} y={at(1)} width="17" height="17" rx="3.5"></rect>
+    <rect class="tried inner" x={at(3)} y={at(2)} width="17" height="17" rx="3.5"></rect>
+    <rect class="pushed" x={at(2)} y={at(4)} width="17" height="17" rx="3.5"></rect>
+    <rect class="pushed" x={at(2)} y={at(3)} width="17" height="17" rx="3.5"></rect>
+    <g class="request"><rect class="f-accent" x={at(6) + 3} y={at(0) + 3} width="11" height="11" rx="3"></rect></g>
+    <g class="response"><rect class="done" x={at(3) + 3} y={at(3) + 3} width="11" height="11" rx="3"></rect></g>
+  </g>
+
+  <text x="184" y="72">Redirection</text>
+  {rows.map((i) => <rect class="f-outer" x="184" y={82 + i * 23} width="92" height="18" rx="2.5" />)}
+  <rect class="lookup" x="184" y="82" width="92" height="18" rx="2.5"></rect>
+  <rect class="recorded f-accent" x="184" y={82 + 4 * 23} width="92" height="18" rx="2.5"></rect>
+
+  <text x="300" y="72">Page walk</text>
+  {[0, 1, 2, 3].map((i) => (
+    <g>
+      <rect class="f-board" x="300" y={82 + i * 35} width="76" height="26" rx="4" />
+      <rect class={i === 1 ? 'walk f-accent' : 'f-gray busy'} style={`--i:${i}`} x="300" y={82 + i * 35} width="76" height="26" rx="4" />
+    </g>
+  ))}
+
+  <g class="entry"><rect class="f-accent" x="300" y="123" width="13" height="13" rx="3"></rect></g>
+</svg>
+
+<style>
+  .iommu { fill: light-dark(#faf1f0, #2a1f20); stroke: light-dark(#dfb9b6, #6d3b37); stroke-width: 1.5; }
+  .art text.title { fill: var(--fig-cpu); font-size: 18px; }
+  .inside { fill: none; stroke: var(--fig-cpu); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .done { fill: var(--ink); }
+  .tried { fill: none; stroke: var(--fig-accent); stroke-width: 3.5; opacity: 0; }
+  .outer { stroke-dasharray: 4 2.5; animation: outer 9s step-end infinite; }
+  .inner { animation: inner 9s step-end infinite; }
+  .response { opacity: 0; animation: response 9s linear infinite; }
+  .pushed, .lookup { fill: none; stroke: var(--fig-accent); stroke-width: 4; }
+  .pushed { animation: late 9s step-end infinite; }
+  .recorded { animation: late 9s step-end infinite; }
+  .lookup { opacity: 0; animation: lookup 9s linear infinite; }
+  .walk, .busy { transform-box: fill-box; transform-origin: left; }
+  .walk { animation: walk 9s linear infinite; }
+  .busy { opacity: 0.55; transform: scaleX(0.6); animation: busy 4.5s linear infinite; animation-delay: calc(var(--i) * -1.3s); }
+  .request { opacity: 0; animation: request 9s linear infinite; }
+  .entry { opacity: 0; animation: entry 9s ease-in-out infinite; }
+
+  @keyframes request {
+    0%, 2% { transform: none; opacity: 1; }
+    9% { transform: translateX(-60px); opacity: 1; }
+    11%, 14% { transform: translate(-60px, 20px); opacity: 1; }
+    16%, 19% { transform: translate(-60px, 40px); opacity: 1; }
+    21% { transform: translate(-60px, 60px); opacity: 1; }
+    22%, 100% { transform: translate(-60px, 60px); opacity: 0; }
+  }
+  @keyframes outer {
+    0% { opacity: 0; }
+    11% { opacity: 1; }
+    24%, 100% { opacity: 0; }
+  }
+  @keyframes inner {
+    0% { opacity: 0; }
+    16% { opacity: 1; }
+    24%, 100% { opacity: 0; }
+  }
+  @keyframes response {
+    0%, 77% { transform: none; opacity: 0; }
+    78% { transform: none; opacity: 1; }
+    84% { transform: translateY(-60px); opacity: 1; }
+    90%, 92% { transform: translate(60px, -60px); opacity: 1; }
+    93%, 100% { transform: translate(60px, -60px); opacity: 0; }
+  }
+  @keyframes lookup {
+    0%, 22% { transform: none; opacity: 0; }
+    23% { transform: none; opacity: 1; }
+    43% { transform: translateY(115px); opacity: 1; }
+    45%, 100% { transform: translateY(115px); opacity: 0; }
+  }
+  @keyframes walk {
+    0%, 50% { transform: scaleX(0); }
+    70%, 96% { transform: none; }
+    100% { transform: scaleX(0); }
+  }
+  @keyframes busy {
+    from { transform: scaleX(0); }
+    to { transform: none; }
+  }
+  @keyframes entry {
+    0%, 70% { transform: none; opacity: 0; }
+    71% { transform: none; opacity: 1; }
+    76% { transform: translate(-37px, 53px); opacity: 1; }
+    77%, 100% { transform: translate(-37px, 53px); opacity: 0; }
+  }
+  @keyframes late {
+    0% { opacity: 0; }
+    77%, 97% { opacity: 1; }
+    99%, 100% { opacity: 0; }
+  }
+</style>

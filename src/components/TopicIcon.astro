@@ -1,0 +1,76 @@
+---
+import type { TopicId } from '../data/topics';
+
+interface Props {
+  topic: TopicId;
+}
+
+const { topic } = Astro.props;
+---
+
+<svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+  <rect class="plate" width="48" height="48" rx="11"></rect>
+  {
+    topic === 'gpu-architecture' && (
+      <Fragment>
+        {[16, 24, 32].map((p) => <path class="pin" d={`M${p} 7V13M${p} 35V41M7 ${p}H13M35 ${p}H41`} />)}
+        <rect class="glyph" x="12" y="12" width="24" height="24" rx="4" />
+        <rect class="f-accent beat" x="18" y="18" width="12" height="12" rx="2.5" />
+      </Fragment>
+    )
+  }
+  {
+    topic === 'performance-tooling' && (
+      <Fragment>
+        <path class="gauge" d="M10.5 33A15 15 0 1 1 37.5 33" />
+        <path class="f-accent needle" d="M21.5 28L34 15L26.5 30.5A3.4 3.4 0 0 1 21.5 28z" />
+      </Fragment>
+    )
+  }
+  {
+    topic === 'simulation' && (
+      <Fragment>
+        <circle class="orbit" cx="24" cy="24" r="15.5" />
+        <path class="f-accent" d="M19.5 15.8a1.5 1.5 0 0 1 2.3 -1.3L33 22.7a1.5 1.5 0 0 1 0 2.6L21.8 33.5a1.5 1.5 0 0 1 -2.3 -1.3z" />
+      </Fragment>
+    )
+  }
+  {
+    topic === 'ml-for-architecture' && (
+      <Fragment>
+        {[17, 27].map((p) => <path class="pin" d={`M${p} 37V42M6 ${p + 4}H11`} />)}
+        <rect class="glyph" x="11" y="15" width="22" height="22" rx="4" />
+        <path class="f-accent beat spark" d="M33 6C34 12.5 35.5 14 42 15C35.5 16 34 17.5 33 24C32 17.5 30.5 16 24 15C30.5 14 32 12.5 33 6z" />
+      </Fragment>
+    )
+  }
+</svg>
+
+<style>
+  .icon {
+    --plate: light-dark(#134552, #1f5a6b);
+
+    display: block;
+    flex: none;
+    width: var(--icon-size, 2.75rem);
+    height: var(--icon-size, 2.75rem);
+  }
+
+  .plate { fill: var(--plate); }
+  .glyph { fill: #ffffff; }
+  .pin { stroke: #8fd3e5; stroke-width: 2.5; stroke-linecap: round; }
+  .spark { stroke: var(--plate); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+  .gauge { fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: round; }
+  .orbit { fill: none; stroke: #ffffff; stroke-width: 3; stroke-dasharray: 11 5.23; transform-origin: 24px 24px; }
+  .needle { transform-origin: 24px 29px; }
+  .beat { transform-box: fill-box; transform-origin: center; }
+
+  /* Icons move when the card or group they belong to is pointed at. */
+  :global(.lively:hover) .beat { animation: beat 0.7s ease-in-out; }
+  :global(.lively:hover) .orbit { animation: orbit 2.4s linear infinite; }
+  :global(.lively:hover) .needle { animation: needle 1s ease-in-out; }
+
+  @keyframes beat { 50% { transform: scale(1.3) rotate(8deg); } }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  @keyframes needle { 30% { transform: rotate(-95deg); } 75% { transform: rotate(14deg); } }
+</style>

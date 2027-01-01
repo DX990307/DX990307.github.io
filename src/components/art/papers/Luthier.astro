@@ -1,0 +1,71 @@
+---
+/**
+ * Luthier (ISPASS 2025): the device code of a kernel is lifted, a clone of the
+ * lifted code is instrumented, and the result is loaded in place of the kernel.
+ */
+const bits = Array.from({ length: 48 }, (_, i) => ({ c: i % 6, r: Math.floor(i / 6), on: (i * 7 + ((i * i) % 11)) % 3 !== 0 }));
+const lifted = [72, 54, 64, 46, 58];
+const instrumented = [72, 0, 54, 64, 0, 46, 58];
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="A kernel binary is lifted into instructions, a copy gets instrumentation inserted, and the instrumented kernel is loaded.">
+  <text x="62" y="34" text-anchor="middle">Binary</text>
+  <text x="196" y="34" text-anchor="middle">Lifted</text>
+  <text x="334" y="34" text-anchor="middle">Instrumented</text>
+
+  <rect class="f-bg" x="14" y="48" width="96" height="150" rx="6"></rect>
+  {bits.map(({ c, r, on }) => <rect class={on ? 'f-gray' : 'f-board'} x={22 + c * 13.6} y={57 + r * 16.8} width="11" height="13" rx="2" />)}
+  <rect class="scan" x="14" y="48" width="96" height="6" rx="3"></rect>
+
+  <path class="arrow" d="M114 123H134"></path>
+  <path class="f-gray" d="M132 115L146 123L132 131z"></path>
+
+  <rect class="f-bg" x="148" y="48" width="96" height="150" rx="6"></rect>
+  {lifted.map((w, i) => <rect class="line f-outer" style={`--i:${i}`} x="158" y={61 + i * 26} width={w} height="14" rx="3" />)}
+
+  <path class="arrow" d="M248 123H268"></path>
+  <path class="f-gray" d="M266 115L280 123L266 131z"></path>
+
+  <rect class="f-bg" x="284" y="48" width="102" height="150" rx="6"></rect>
+  {instrumented.map((w, i) => (w ? <rect class="copy f-outer" x="294" y={59 + i * 19} width={w} height="13" rx="3" /> : <rect class="probe f-accent" x="294" y={59 + i * 19} width="82" height="13" rx="3" />))}
+
+  <path class="load" d="M335 204V226H62V210"></path>
+  <path class="f-accent" d="M54 212L62 199L70 212z"></path>
+  <rect class="label" x="172" y="214" width="52" height="24"></rect>
+  <text x="198" y="231" text-anchor="middle">Load</text>
+</svg>
+
+<style>
+  .scan { fill: var(--fig-accent); opacity: 0; animation: scan 9s linear infinite; }
+  .arrow { stroke: var(--fig-gray); stroke-width: 4; }
+  .line { transform-box: fill-box; transform-origin: left; animation: line 9s ease-out infinite; animation-delay: calc(var(--i) * 0.28s); animation-fill-mode: backwards; }
+  .copy { animation: copy 9s ease-in-out infinite; }
+  .probe { animation: probe 9s ease-out infinite; }
+  .load { fill: none; stroke: var(--fig-accent); stroke-width: 4; stroke-dasharray: 8 6; animation: load 0.9s linear infinite; }
+  .label { fill: var(--fig-panel); }
+
+  @keyframes scan {
+    0% { transform: none; opacity: 1; }
+    24% { transform: translateY(144px); opacity: 1; }
+    26%, 100% { transform: translateY(144px); opacity: 0; }
+  }
+  @keyframes line {
+    0%, 6% { transform: scaleX(0); }
+    12%, 92% { transform: none; }
+    96%, 100% { transform: scaleX(0); }
+  }
+  @keyframes copy {
+    0%, 36% { transform: translateX(-136px); opacity: 0; }
+    38% { transform: translateX(-136px); opacity: 1; }
+    52%, 92% { transform: none; opacity: 1; }
+    96%, 100% { transform: none; opacity: 0; }
+  }
+  @keyframes probe {
+    0%, 56% { transform: translateX(50px); opacity: 0; }
+    66%, 92% { transform: none; opacity: 1; }
+    96%, 100% { transform: none; opacity: 0; }
+  }
+  @keyframes load {
+    to { stroke-dashoffset: -14; }
+  }
+</style>

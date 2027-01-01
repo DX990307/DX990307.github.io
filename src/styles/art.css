@@ -1,0 +1,63 @@
+/* Figure palette, sampled from the HDPAT and wafer-scale GPU papers.
+   On the dark page the inner layer flips to a light tone to stay visible. */
+:root {
+  --fig-tile: light-dark(#addeeb, #1f4b59);
+  --fig-outer: light-dark(#32adce, #2f9fbf);
+  --fig-mid: light-dark(#2c7d93, #6a93a3);
+  --fig-inner: light-dark(#134552, #cdeef6);
+  --fig-on-inner: light-dark(#ffffff, #0f2a33);
+  --fig-cpu: light-dark(#a1241d, #cf4536);
+  --fig-accent: #f2843f;
+  --fig-board: light-dark(#d9d9d9, #33434b);
+  --fig-gray: light-dark(#5c5c5c, #8b9aa1);
+  --fig-panel: light-dark(#f2f9fb, #16242b);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.art text {
+  fill: var(--ink);
+  font-size: var(--art-text, 14px);
+  font-weight: 650;
+}
+
+.art .mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.art .on-color {
+  fill: #ffffff;
+}
+
+.f-tile { fill: var(--fig-tile); }
+.f-outer { fill: var(--fig-outer); }
+.f-mid { fill: var(--fig-mid); }
+.f-idle { fill: light-dark(#8b8b8b, #4a5a62); }
+.f-inner { fill: var(--fig-inner); }
+.f-cpu { fill: var(--fig-cpu); }
+.f-accent { fill: var(--fig-accent); }
+.f-board { fill: var(--fig-board); }
+.f-gray { fill: var(--fig-gray); }
+.f-panel { fill: var(--fig-panel); }
+.f-bg { fill: var(--bg); }
+.art text.f-on-inner { fill: var(--fig-on-inner); }
+
+/* Every drawing is complete at rest, so turning motion off loses nothing. */
+@media (prefers-reduced-motion: reduce) {
+  .art *,
+  .icon * {
+    animation: none !important;
+  }
+}
+
+:root[data-motion='off'] .art *,
+.art.offscreen * {
+  /* Must win over the animation shorthand in any drawing. */
+  animation-play-state: paused !important;
+}

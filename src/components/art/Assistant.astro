@@ -1,0 +1,66 @@
+---
+/** An assistant reading simulation metrics, the idea behind DaisenBot (CAMS 2025). */
+const charts = [
+  { name: 'CU', x: 16, y: 16, d: 'M0 44C12 40 18 30 28 32S44 42 56 36S70 30 80 34' },
+  { name: 'L1$', x: 112, y: 16, d: 'M0 42C10 42 16 24 26 24S40 42 50 42S62 26 80 30' },
+  { name: 'L2$', x: 16, y: 130, d: 'M0 46C8 46 12 12 22 10H62C70 12 72 46 80 46' },
+  { name: 'DRAM', x: 112, y: 130, d: 'M0 46C16 46 22 38 34 38S58 44 80 40' },
+];
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="A user asks where the bottleneck is. The assistant answers and points to the L2 cache chart.">
+  {
+    charts.map(({ name, x, y, d }) => (
+      <g transform={`translate(${x} ${y})`}>
+        <rect class="f-bg" width="88" height="104" rx="5" />
+        <text x="8" y="21" style="font-size:12.5px">{name}</text>
+        <path class="axis" d="M4 92H84" />
+        <path class="metric" transform="translate(4 40)" d={d} />
+      </g>
+    ))
+  }
+  <rect class="found" x="16" y="130" width="88" height="104" rx="5"></rect>
+  <g class="question">
+    <path class="f-outer" d="M232 16H376a8 8 0 0 1 8 8V62a8 8 0 0 1 -8 8H232a8 8 0 0 1 -8 -8V24a8 8 0 0 1 8 -8z"></path>
+    <text class="on-color" x="236" y="39">Where is the</text>
+    <text class="on-color" x="236" y="57">bottleneck?</text>
+  </g>
+  <g class="thinking">
+    {[0, 1, 2].map((i) => <circle style={`--i:${i}`} cx={232 + i * 16} cy="100" r="5" />)}
+  </g>
+  <g class="answer">
+    <rect class="f-bg" x="216" y="86" width="152" height="148" rx="8"></rect>
+    <rect class="f-accent" x="230" y="102" width="44" height="24" rx="4"></rect>
+    <text class="on-color" x="252" y="119" text-anchor="middle">L2$</text>
+    {[[284, 109, 68], [230, 142, 122], [230, 162, 108], [230, 182, 122], [230, 202, 74]].map(([x, y, w]) => <rect class="f-board" x={x} y={y} width={w} height="9" rx="4.5" />)}
+  </g>
+</svg>
+
+<style>
+  .axis { stroke: var(--fig-board); stroke-width: 1.5; }
+  .metric { fill: none; stroke: var(--fig-outer); stroke-width: 3; }
+  .found { fill: none; stroke: var(--fig-accent); stroke-width: 5; animation: answer 9s ease-out infinite; }
+  .question { animation: question 9s ease-out infinite; }
+  .thinking { opacity: 0; animation: thinking 9s step-end infinite; }
+  .thinking circle { fill: var(--fig-gray); animation: bounce 0.9s ease-in-out infinite; animation-delay: calc(var(--i) * 0.15s); }
+  .answer { animation: answer 9s ease-out infinite; }
+
+  @keyframes question {
+    0%, 6% { opacity: 0; transform: translateY(10px); }
+    12%, 94% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: none; }
+  }
+  @keyframes thinking {
+    0% { opacity: 0; }
+    16% { opacity: 1; }
+    36%, 100% { opacity: 0; }
+  }
+  @keyframes answer {
+    0%, 36% { opacity: 0; transform: translateY(8px); }
+    42%, 94% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: none; }
+  }
+  @keyframes bounce {
+    50% { transform: translateY(-6px); }
+  }
+</style>

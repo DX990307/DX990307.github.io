@@ -1,0 +1,65 @@
+---
+import '@fontsource-variable/ibm-plex-sans/wght.css';
+import '../styles/global.css';
+import '../styles/art.css';
+import { getImage } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { analytics, site } from '../data/site';
+
+interface Props {
+  /** Page title; omit on the homepage. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = `${title ?? site.tagline} - ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const shareImage = await getImage({ src: avatar, width: 600, format: 'jpg' });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="96x96" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(shareImage.src, Astro.site)} />
+    <script is:inline>
+      // Apply the saved theme before first paint.
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    {
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id={analytics.umamiWebsiteId}
+          data-domains={analytics.domain}
+        />
+      )
+    }
+  </head>
+  <body>
+    <Header />
+    <main class="wrap"><slot /></main>
+    <Footer />
+    <script>
+      import '../scripts/pause-offscreen';
+    </script>
+  </body>
+</html>

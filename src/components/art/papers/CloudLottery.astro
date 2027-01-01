@@ -1,0 +1,72 @@
+---
+/**
+ * Did You Win the GPU Cloud Lottery? (GPGPU 2026): renting the same GPU model
+ * gives different performance. The shape follows Fig. 3, where the memory
+ * bandwidth of H200 GPUs falls into two groups, up to 38% apart (Table 2).
+ */
+const SECONDS = 10;
+const counts = [2, 5, 3, 1, 0, 0, 0, 1, 4];
+const chips = [110, 155, 200, 245, 290];
+const binX = (bin: number) => 40 + bin * 37;
+
+// Draw order mixes the bins so that the two groups grow side by side.
+const order = [1, 8, 2, 1, 0, 8, 1, 2, 7, 1, 3, 8, 2, 0, 1, 8];
+const height = counts.map(() => 0);
+const draws = order.map((bin, i) => {
+  const x = binX(bin);
+  const y = 200 - height[bin]++ * 16;
+  const start = 3 + i * 4.2;
+  return { x, y, name: `lottery-${i}`, start, dx: chips[(i * 3) % 5] - 13 - x, dy: 62 - y };
+});
+const keyframes = draws
+  .map(
+    ({ name, start, dx, dy }) => `@keyframes ${name} {
+  0%, ${start}% { transform: translate(${dx}px, ${dy}px); opacity: 0; fill: var(--fig-accent); }
+  ${start + 0.5}% { transform: translate(${dx}px, ${dy}px); opacity: 1; fill: var(--fig-accent); }
+  ${start + 6}% { transform: none; opacity: 1; fill: var(--fig-accent); }
+  ${start + 8}%, 96% { transform: none; opacity: 1; fill: var(--fig-outer); }
+  99%, 100% { transform: none; opacity: 0; fill: var(--fig-outer); }
+}`,
+  )
+  .join('\n');
+---
+
+<Fragment set:html={`<style>${keyframes}</style>`} />
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="GPUs of the same model are drawn from a cloud. Their memory bandwidth falls into a slow and a fast group, 38 percent apart.">
+  <path class="f-tile" d="M92 92a26 26 0 0 1 -6 -51a34 34 0 0 1 48 -21a70 70 0 0 1 80 -6a38 38 0 0 1 64 14a30 30 0 0 1 36 20a22.500 22.500 0 0 1 -6 44z"></path>
+  <text x="200" y="42" text-anchor="middle">Same GPU model</text>
+  {
+    chips.map((x) => (
+      <g>
+        <rect class="f-inner" x={x - 14} y="52" width="28" height="28" rx="4" />
+        <rect class="f-tile" x={x - 6} y="60" width="12" height="12" rx="2" />
+      </g>
+    ))
+  }
+
+  {draws.map(({ x, y, name }) => <rect class="f-outer" style={`animation: ${name} ${SECONDS}s ease-in infinite`} x={x} y={y} width="31" height="13" rx="3" />)}
+
+  <g class="gap">
+    <path d={`M${binX(0) + 15} 118V104H${binX(8) + 15}V118`}></path>
+    <rect x="172" y="94" width="62" height="22"></rect>
+    <text x="203" y="110" text-anchor="middle">38%</text>
+  </g>
+
+  <path class="axis" d="M34 220H378"></path>
+  <path class="f-gray" d="M376 214L388 220L376 226z"></path>
+  <text x="206" y="243" text-anchor="middle">Memory bandwidth</text>
+</svg>
+
+<style>
+  .axis { stroke: var(--fig-gray); stroke-width: 2; }
+  .gap { animation: lottery-gap 10s ease-out infinite; }
+  .gap path { fill: none; stroke: var(--fig-accent); stroke-width: 3.5; }
+  .gap rect { fill: var(--fig-panel); }
+  .art .gap text { font-size: 20px; }
+
+  @keyframes lottery-gap {
+    0%, 75% { opacity: 0; }
+    80%, 96% { opacity: 1; }
+    99%, 100% { opacity: 0; }
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+/** Impact of Raindrops (MOST 2024): drops on the lens hide objects; removal brings detections back. */
+const drops = [
+  [66, 70, 13], [108, 132, 9], [142, 62, 8], [168, 118, 20], [204, 152, 16], [232, 98, 11], [190, 84, 9],
+  [262, 150, 8], [300, 76, 17], [322, 118, 12], [350, 160, 10], [284, 40, 8], [44, 160, 10], [120, 176, 7],
+];
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="Raindrops land on a camera lens and the detections of a car and a traffic light are lost. After the drops are removed, the detections return.">
+  <rect class="f-tile" x="12" y="14" width="376" height="190" rx="8"></rect>
+  <path class="f-board" d="M12 138H388V196a8 8 0 0 1 -8 8H20a8 8 0 0 1 -8 -8z"></path>
+  <path class="road" d="M170 138H230L330 204H70z"></path>
+  <path class="lane" d="M200 142V152M200 162V176M200 186V204"></path>
+
+  <path class="f-inner" d="M138 172V146a6 6 0 0 1 4 -6L152 118a8 8 0 0 1 7 -5H221a8 8 0 0 1 7 5L238 140a6 6 0 0 1 4 6V172a4 4 0 0 1 -4 4H226a4 4 0 0 1 -4 -4V168H158V172a4 4 0 0 1 -4 4H142a4 4 0 0 1 -4 -4z"></path>
+  <path class="f-outer" d="M160 138L167 122H213L220 138z"></path>
+  <circle class="f-accent" cx="151" cy="153" r="5"></circle>
+  <circle class="f-accent" cx="229" cy="153" r="5"></circle>
+
+  <rect class="f-gray" x="309" y="96" width="5" height="60"></rect>
+  <rect class="f-inner" x="300" y="46" width="23" height="54" rx="5"></rect>
+  <circle class="f-cpu" cx="311.500" cy="57" r="6"></circle>
+  <circle class="off" cx="311.500" cy="73" r="6"></circle>
+  <circle class="off" cx="311.500" cy="89" r="6"></circle>
+
+  <g class="boxes">
+    <rect class="box" x="126" y="104" width="128" height="80" rx="3"></rect>
+    <path class="f-accent" d="M124 82H166V104H124z"></path>
+    <text class="on-color" x="145" y="98" text-anchor="middle">Car</text>
+    <rect class="box" x="291" y="38" width="41" height="70" rx="3"></rect>
+  </g>
+
+  {drops.map(([x, y, r], i) => <g class="lens" style={`--x:${((x - 12) / 370).toFixed(2)}`}><g class="drop" style={`--i:${i}`}><circle class="water" cx={x} cy={y} r={r} /><circle class="shine" cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.25} /></g></g>)}
+  <rect class="wipe" x="12" y="14" width="6" height="190" rx="3"></rect>
+
+  <g class="status clear"><text x="200" y="236" text-anchor="middle">Detected</text></g>
+  <g class="status rain"><text x="200" y="236" text-anchor="middle">Raindrops on the lens: missed</text></g>
+  <g class="status removed"><text x="200" y="236" text-anchor="middle">Raindrops removed: detected</text></g>
+</svg>
+
+<style>
+  .road { fill: var(--fig-gray); }
+  .lane { stroke: #ffffff; stroke-width: 4; }
+  .off { fill: var(--fig-gray); }
+  .box { fill: none; stroke: var(--fig-accent); stroke-width: 4; }
+  .water { fill: rgb(255 255 255 / 0.62); stroke: rgb(70 130 150 / 0.55); stroke-width: 1.5; }
+  .shine { fill: #ffffff; }
+  .drop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: drop 10s ease-out infinite; animation-delay: calc(var(--i) * 0.09s); }
+  /* Each drop goes when the wipe (1.2s from left to right) reaches it. */
+  .lens { animation: cleared 10s step-end infinite; animation-delay: calc(var(--x) * 1.2s); animation-fill-mode: backwards; }
+  .boxes { animation: boxes 10s step-end infinite; }
+  .wipe { fill: var(--fig-accent); opacity: 0; animation: wipe 10s linear infinite; }
+  .status { opacity: 0; animation-duration: 10s; animation-timing-function: step-end; animation-iteration-count: infinite; }
+  .clear { animation-name: clear; }
+  .rain { animation-name: rain; }
+  .removed { opacity: 1; animation-name: removed; }
+
+  @keyframes drop {
+    0%, 16% { transform: scale(0); opacity: 0; }
+    20%, 80% { transform: none; opacity: 1; }
+    81%, 100% { transform: none; opacity: 0; }
+  }
+  @keyframes cleared {
+    0% { opacity: 1; }
+    54%, 100% { opacity: 0; }
+  }
+  @keyframes boxes {
+    0% { opacity: 1; }
+    25% { opacity: 0; }
+    27% { opacity: 1; }
+    29% { opacity: 0; }
+    68%, 100% { opacity: 1; }
+  }
+  @keyframes wipe {
+    0%, 53% { transform: none; opacity: 0; }
+    54% { transform: none; opacity: 1; }
+    66% { transform: translateX(370px); opacity: 1; }
+    67%, 100% { transform: translateX(370px); opacity: 0; }
+  }
+  @keyframes clear { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
+  @keyframes rain { 0% { opacity: 0; } 20% { opacity: 1; } 66%, 100% { opacity: 0; } }
+  @keyframes removed { 0% { opacity: 0; } 66%, 100% { opacity: 1; } }
+</style>
