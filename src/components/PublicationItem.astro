@@ -1,0 +1,172 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Publication } from '../data/publications';
+import Akita from './art/papers/Akita.astro';
+import CloudLottery from './art/papers/CloudLottery.astro';
+import DaisenBot from './art/papers/DaisenBot.astro';
+import Hdpat from './art/papers/Hdpat.astro';
+import Luthier from './art/papers/Luthier.astro';
+import QuCo from './art/papers/QuCo.astro';
+import Raindrops from './art/papers/Raindrops.astro';
+import WaferZoning from './art/papers/WaferZoning.astro';
+
+interface Props {
+  paper: Publication;
+}
+
+/** Animated drawings by publication id. A paper without one shows its figure. */
+const drawings: Record<string, typeof Akita> = {
+  akita: Akita,
+  'cloud-lottery': CloudLottery,
+  quco: QuCo,
+  hdpat: Hdpat,
+  daisenbot: DaisenBot,
+  luthier: Luthier,
+  'wafer-scale-gpus': WaferZoning,
+  raindrops: Raindrops,
+};
+
+const { id, title, venue, url, authors, citation, figure } = Astro.props.paper;
+const Drawing = drawings[id];
+const ownName = /^(Daoxuan|D\.) Xu$/;
+const enlarged = figure && (await getImage({ src: figure.src, width: Math.min(figure.src.width, 1800) }));
+---
+
+<li>
+  <div>
+    <h4><a href={url}>{title}</a></h4>
+    {
+      authors && (
+        <p class="authors">
+          {authors.map((name, i) => (
+            <Fragment>
+              {i > 0 && ', '}
+              {ownName.test(name) ? <strong>{name}</strong> : name}
+            </Fragment>
+          ))}
+        </p>
+      )
+    }
+    <p class="venue">{venue}</p>
+    {
+      citation && (
+        <details>
+          <summary>Citation</summary>
+          <p>{citation}</p>
+        </details>
+      )
+    }
+  </div>
+  <div class="visual">
+    {
+      Drawing ? (
+        <div class="panel"><Drawing /></div>
+      ) : (
+        figure && <Image class="panel" src={figure.src} alt={figure.alt} widths={[336, 672, 1008]} sizes="21rem" />
+      )
+    }
+    {
+      figure && enlarged && (
+        <a class="figure" href={enlarged.src} data-alt={figure.alt}>
+          Figure from the paper
+        </a>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 1rem 2.25rem;
+    align-items: start;
+  }
+
+  li + li {
+    margin-top: 2.75rem;
+  }
+
+  h4 {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  h4 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h4 a:hover {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .authors {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .authors strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .venue {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  details {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  summary {
+    width: fit-content;
+    color: var(--link);
+    cursor: pointer;
+  }
+
+  details p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .panel {
+    --art-text: 16px;
+
+    padding: 0.5rem;
+    border-radius: 8px;
+    background: var(--fig-panel);
+  }
+
+  .figure {
+    display: inline-block;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    cursor: zoom-in;
+  }
+
+  @media (max-width: 60rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      column-gap: 1.75rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .visual {
+      max-width: 24rem;
+    }
+  }
+</style>

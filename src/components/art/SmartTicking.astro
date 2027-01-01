@@ -1,0 +1,64 @@
+---
+/** Akita's Smart Ticking: components tick only in cycles where they can make progress. */
+const CYCLES = 16;
+const components = [
+  { name: 'Core', ticks: [0, 1, 14, 15] },
+  { name: 'L1$', ticks: [2, 3, 12, 13] },
+  { name: 'L2$', ticks: [4, 5, 10, 11] },
+  { name: 'DRAM', ticks: [6, 7, 8, 9] },
+];
+const boxX = (i: number) => 16 + i * 99;
+const cellX = (cycle: number) => 68 + cycle * 20;
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="A memory request passes from core to DRAM and back. Each component ticks only while it has work, and its other cycles are skipped.">
+  <path class="wire" d="M52 40H348"></path>
+  {
+    components.map(({ name }, i) => (
+      <g>
+        <rect class="f-tile" x={boxX(i)} y="18" width="71" height="44" rx="5" />
+        <rect class={`awake awake-${i} f-outer`} x={boxX(i)} y="18" width="71" height="44" rx="5" />
+        <text x={boxX(i) + 35.5} y="45" text-anchor="middle">{name}</text>
+      </g>
+    ))
+  }
+  {
+    components.map(({ name, ticks }, lane) => (
+      <g>
+        <text class="lane" x="58" y={102 + lane * 30} text-anchor="end">{name}</text>
+        {Array.from({ length: CYCLES }, (_, cycle) => (
+          <rect class:list={['cell', ticks.includes(cycle) && 'ticked']} x={cellX(cycle)} y={88 + lane * 30} width="16" height="18" rx="3" />
+        ))}
+      </g>
+    ))
+  }
+  <rect class="cover" x="66" y="84" width="330" height="118"></rect>
+  <g class="legend">
+    <rect class="cell ticked" x="68" y="218" width="16" height="18" rx="3"></rect>
+    <text class="lane" x="92" y="232">tick</text>
+    <rect class="cell" x="144" y="218" width="16" height="18" rx="3"></rect>
+    <text class="lane" x="168" y="232">skipped</text>
+  </g>
+</svg>
+
+<style>
+  .wire { stroke: var(--fig-gray); stroke-width: 3; }
+  .art text.lane { font-size: 12.5px; }
+  .cell { fill: none; stroke: var(--fig-board); stroke-width: 1.5; }
+  .cell.ticked { fill: var(--fig-accent); stroke: var(--fig-accent); }
+  .cover { fill: var(--fig-panel); transform: translateX(340px); animation: advance 8s steps(16, jump-start) infinite; }
+  .awake { opacity: 0; }
+  .awake-0 { animation: awake-0 8s step-end infinite; }
+  .awake-1 { animation: awake-1 8s step-end infinite; }
+  .awake-2 { animation: awake-2 8s step-end infinite; }
+  .awake-3 { animation: awake-3 8s step-end infinite; }
+
+  @keyframes advance {
+    from { transform: none; }
+    to { transform: translateX(320px); }
+  }
+  @keyframes awake-0 { 0% { opacity: 1; } 12.5% { opacity: 0; } 87.5%, 100% { opacity: 1; } }
+  @keyframes awake-1 { 0% { opacity: 0; } 12.5% { opacity: 1; } 25% { opacity: 0; } 75% { opacity: 1; } 87.5%, 100% { opacity: 0; } }
+  @keyframes awake-2 { 0% { opacity: 0; } 25% { opacity: 1; } 37.5% { opacity: 0; } 62.5% { opacity: 1; } 75%, 100% { opacity: 0; } }
+  @keyframes awake-3 { 0% { opacity: 0; } 37.5% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+</style>

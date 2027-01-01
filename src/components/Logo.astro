@@ -1,0 +1,66 @@
+---
+/**
+ * An X made of two pairs of circuit traces. The orange pair passes under the
+ * blue one, so it stops short of the crossing on both sides.
+ * public/favicon.svg is the same X with a single trace per stroke.
+ */
+const blue = ['M11.7 11H19L49 41H52.3', 'M11.7 23H15L45 53H52.3'];
+const orange = [
+  'M52.3 11H45L35.75 20.25',
+  'M52.3 23H49L43.75 28.25',
+  'M11.7 53H19L28.25 43.75',
+  'M11.7 41H15L20.25 35.75',
+];
+const pads = { blue: [[7, 11], [7, 23], [57, 41], [57, 53]], orange: [[57, 11], [57, 23], [7, 41], [7, 53]] };
+---
+
+<svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+  <g class="orange">
+    {orange.map((d) => <path pathLength="1" d={d} />)}
+    {pads.orange.map(([x, y]) => <circle cx={x} cy={y} r="3.5" />)}
+  </g>
+  <g>
+    {blue.map((d) => <path pathLength="1" d={d} />)}
+    {pads.blue.map(([x, y]) => <circle cx={x} cy={y} r="3.5" />)}
+  </g>
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  g {
+    fill: none;
+    stroke: var(--fig-inner);
+    stroke-width: 4.6;
+    stroke-linejoin: round;
+  }
+
+  .orange {
+    stroke: var(--fig-accent);
+  }
+
+  circle {
+    stroke-width: 3.1;
+  }
+
+  /* Pointing at the logo routes the traces again. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(a:hover) > .logo path {
+      stroke-dasharray: 1;
+      animation: route 0.7s ease-in-out;
+    }
+  }
+
+  @keyframes route {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

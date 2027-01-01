@@ -1,0 +1,85 @@
+<dialog id="figure-dialog" aria-label="Enlarged figure">
+  <form method="dialog"><button>Close</button></form>
+  <img alt="" />
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#figure-dialog')!;
+  const large = dialog.querySelector('img')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** Morph between the drawing and the dialog where the browser supports it. */
+  async function morph(from: HTMLElement, to: HTMLElement, change: () => void) {
+    if (!document.startViewTransition || calm.matches) return change();
+    from.style.viewTransitionName = 'figure';
+    const transition = document.startViewTransition(() => {
+      from.style.viewTransitionName = '';
+      to.style.viewTransitionName = 'figure';
+      change();
+    });
+    await transition.finished;
+    to.style.viewTransitionName = '';
+  }
+
+  let thumbnail: HTMLElement | undefined;
+
+  document.querySelectorAll<HTMLAnchorElement>('a.figure').forEach((link) => {
+    link.addEventListener('click', async (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      thumbnail = link.parentElement!.querySelector<HTMLElement>('.panel')!;
+      large.src = link.href;
+      large.alt = link.dataset.alt ?? '';
+      await large.decode().catch(() => {});
+      morph(thumbnail, large, () => dialog.showModal());
+    });
+  });
+
+  const close = () => morph(large, thumbnail!, () => dialog.close());
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
+  dialog.addEventListener('click', (event) => {
+    event.preventDefault();
+    close();
+  });
+</script>
+
+<style>
+  dialog {
+    max-width: min(75rem, 94vw);
+    max-height: 94vh;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-out;
+  }
+
+  dialog::backdrop {
+    background: rgb(8 14 18 / 0.86);
+  }
+
+  img {
+    width: auto;
+    max-height: calc(94vh - 3rem);
+    padding: 1rem;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+
+  form {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  button {
+    height: 3rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    color: #e3ebee;
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

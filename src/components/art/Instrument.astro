@@ -1,0 +1,69 @@
+---
+/** Dynamic binary instrumentation of a GPU kernel, the idea behind Luthier (ISPASS 2025). */
+const rows = [
+  { text: 's_load_dwordx2', slot: 0, shift: 0 },
+  { text: 'flat_load_dword', slot: 2, shift: 1 },
+  { text: 'v_mul_f32', slot: 3, shift: 1 },
+  { text: 'flat_store_dword', slot: 5, shift: 2 },
+  { text: 's_endpgm', slot: 6, shift: 2 },
+];
+const probes = [
+  { slot: 1, label: 'loads', width: 92 },
+  { slot: 4, label: 'stores', width: 58 },
+];
+const y = (slot: number) => 14 + slot * 32;
+---
+
+<svg class="art" viewBox="0 0 400 250" role="img" aria-label="Probes are inserted between the instructions of a GPU kernel and count its loads and stores.">
+  {
+    rows.map(({ text, slot, shift }) => (
+      <g class={`row shift-${shift}`}>
+        <rect class="f-tile" x="16" y={y(slot)} width="208" height="26" rx="4" />
+        <text class="mono" x="28" y={y(slot) + 17.5}>{text}</text>
+      </g>
+    ))
+  }
+  {
+    probes.map(({ slot, label, width }) => (
+      <g>
+        <g class="probe">
+          <rect class="f-accent" x="16" y={y(slot)} width="208" height="26" rx="4" />
+          <text class="mono on-color" x="28" y={y(slot) + 17.5}>probe</text>
+          <path class="wire" d={`M224 ${y(slot) + 13}H278`} />
+        </g>
+        <text x="282" y={y(slot) + 2}>{label}</text>
+        <rect class="f-board" x="282" y={y(slot) + 9} width="102" height="12" rx="3" />
+        <rect class="count f-accent" x="282" y={y(slot) + 9} width={width} height="12" rx="3" />
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .wire { stroke: var(--fig-accent); stroke-width: 2.5; stroke-dasharray: 5 4; }
+  .shift-1 { animation: open-1 8s ease-in-out infinite; }
+  .shift-2 { animation: open-2 8s ease-in-out infinite; }
+  .probe { animation: insert 8s ease-in-out infinite; }
+  .count { transform-box: fill-box; transform-origin: left; animation: count 8s linear infinite; }
+
+  @keyframes open-1 {
+    0%, 12% { transform: translateY(-32px); }
+    24%, 94% { transform: none; }
+    100% { transform: translateY(-32px); }
+  }
+  @keyframes open-2 {
+    0%, 12% { transform: translateY(-64px); }
+    24%, 94% { transform: none; }
+    100% { transform: translateY(-64px); }
+  }
+  @keyframes insert {
+    0%, 20% { transform: translateX(60px); opacity: 0; }
+    32%, 90% { transform: none; opacity: 1; }
+    95%, 100% { transform: translateX(60px); opacity: 0; }
+  }
+  @keyframes count {
+    0%, 34% { transform: scaleX(0); }
+    80%, 92% { transform: none; }
+    96%, 100% { transform: scaleX(0); }
+  }
+</style>

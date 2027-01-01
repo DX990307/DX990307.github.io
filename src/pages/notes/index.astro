@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Note from '../../layouts/Note.astro';
+
+const notes = await getCollection('notes');
+---
+
+<Note title="Computer Architecture Learning Note">
+  <h2>Before everything else...</h2>
+  <p>
+    Hello everyone, and welcome to my blog! I’m a Ph.D. candidate at William &amp; Mary, specializing
+    in computer architecture. Through this blog, I hope to document my journey in learning and
+    exploring the field — not just the results, but also the thoughts, challenges, and growth along
+    the way.
+  </p>
+  <ul>
+    {notes.map(({ id, data }) => <li><a href={`/notes/${id}/`}>{data.title}</a></li>)}
+  </ul>
+</Note>
